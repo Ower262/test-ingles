@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de Nivel de Inglés · MCER</title>
+<style>
+  :root{
+    --bg:#0f1220; --card:#191d31; --card2:#20263f; --line:#2c3350;
+    --txt:#e8ebf5; --mut:#9aa3c4; --acc:#5b8cff; --acc2:#7c5cff;
+    --ok:#2ecc71; --bad:#ff5d6c; --warn:#ffb84d;
+    --a1:#4dd0e1; --a2:#4db6ac; --b1:#81c784; --b2:#fff176; --c1:#ffb74d; --c2:#e57373;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 70% -10%, #23294a 0%, var(--bg) 55%) fixed;
+    color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100vh; line-height:1.5;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:28px 20px 60px}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2)); border:1px solid var(--line);
+    border-radius:20px; padding:28px; box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  h1{font-size:1.9rem; margin:0 0 6px; letter-spacing:-.5px}
+  .sub{color:var(--mut); margin:0 0 22px}
+  .badge{display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.5px;
+    padding:4px 10px; border-radius:999px; background:rgba(91,140,255,.15); color:var(--acc); border:1px solid rgba(91,140,255,.35)}
+  .btn{appearance:none; border:none; cursor:pointer; font-weight:700; font-size:1rem;
+    padding:14px 22px; border-radius:14px; color:#fff; transition:.15s transform,.15s filter}
+  .btn:hover{filter:brightness(1.08)} .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(90deg,var(--acc),var(--acc2)); width:100%}
+  .btn-ghost{background:var(--card2); border:1px solid var(--line); color:var(--txt)}
+  .btn-row{display:flex; gap:12px; margin-top:22px}
+  .btn-row .btn{flex:1}
+  .list{color:var(--mut); font-size:.95rem; margin:18px 0 0; padding-left:18px}
+  .list li{margin:6px 0}
+  .progress{height:10px; border-radius:999px; background:var(--card2); overflow:hidden; border:1px solid var(--line)}
+  .progress > span{display:block; height:100%; width:0;
+    background:linear-gradient(90deg,var(--acc),var(--acc2)); transition:width .3s}
+  .meta{display:flex; justify-content:space-between; align-items:center; color:var(--mut);
+    font-size:.85rem; margin:0 0 14px}
+  .q{font-size:1.25rem; font-weight:600; margin:16px 0 20px; letter-spacing:-.3px}
+  .opts{display:flex; flex-direction:column; gap:12px}
+  .opt{display:flex; align-items:center; gap:12px; padding:15px 16px; border-radius:14px;
+    background:var(--card2); border:1px solid var(--line); cursor:pointer; transition:.12s}
+  .opt:hover{border-color:var(--acc); transform:translateX(2px)}
+  .opt.sel{border-color:var(--acc); background:rgba(91,140,255,.14)}
+  .opt .k{flex:0 0 28px; height:28px; border-radius:8px; background:var(--bg); border:1px solid var(--line);
+    display:grid; place-items:center; font-weight:700; font-size:.85rem; color:var(--mut)}
+  .opt.sel .k{background:var(--acc); color:#fff; border-color:var(--acc)}
+  .opt .t{flex:1}
+  .hint{color:var(--mut); font-size:.85rem; margin-top:18px; text-align:center}
+  /* results */
+  .level-big{font-size:4rem; font-weight:800; letter-spacing:-2px; line-height:1; margin:8px 0}
+  .level-name{color:var(--mut); font-size:1.05rem; margin-bottom:20px}
+  .scorebar{display:flex; gap:8px; margin:22px 0}
+  .lv{flex:1; text-align:center}
+  .lv .bar{height:80px; background:var(--card2); border-radius:10px; border:1px solid var(--line);
+    display:flex; align-items:flex-end; overflow:hidden}
+  .lv .fill{width:100%; border-radius:0 0 9px 9px; transition:height .6s}
+  .lv .lab{font-weight:700; font-size:.85rem; margin-top:6px}
+  .lv .pct{color:var(--mut); font-size:.75rem}
+  .desc{background:var(--card2); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:8px}
+  .desc h3{margin:0 0 8px}
+  .kv{display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px dashed var(--line); font-size:.95rem}
+  .kv:last-child{border:none}
+  .review-q{border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:10px 0; background:var(--card2)}
+  .review-q .rq{font-weight:600; margin-bottom:8px}
+  .tag{font-size:.72rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-left:8px}
+  .r-ok{color:var(--ok)} .r-bad{color:var(--bad)}
+  .ans{font-size:.9rem; margin:3px 0}
+  .fade{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="app"></div>
+</div>
+
+<script>
+/* ===================== BANCO DE PREGUNTAS (45) ===================== */
+/* level: nivel MCER · type: grammar|vocab|reading · a: índice de respuesta correcta */
+const QUESTIONS = [
+  // ---------- A1 ----------
+  {level:"A1",type:"grammar",q:"___ name is Sara.",o:["My","I","Me","Mine"],a:0},
+  {level:"A1",type:"grammar",q:"She ___ a teacher.",o:["are","is","am","be"],a:1},
+  {level:"A1",type:"vocab",q:"Choose the color:",o:["Table","Blue","Run","Happy"],a:1},
+  {level:"A1",type:"grammar",q:"They ___ from Spain.",o:["is","am","are","be"],a:2},
+  {level:"A1",type:"grammar",q:"I have two ___.",o:["cat","cats","cates","catis"],a:1},
+  {level:"A1",type:"vocab",q:"You use it to write. It is a ___.",o:["pen","door","milk","chair"],a:0},
+  {level:"A1",type:"grammar",q:"___ you like coffee?",o:["Does","Do","Are","Is"],a:1},
+  // ---------- A2 ----------
+  {level:"A2",type:"grammar",q:"Yesterday I ___ to the cinema.",o:["go","goes","went","gone"],a:2},
+  {level:"A2",type:"grammar",q:"There ___ some milk in the fridge.",o:["are","is","have","be"],a:1},
+  {level:"A2",type:"grammar",q:"She is ___ than her brother.",o:["tall","taller","tallest","more tall"],a:1},
+  {level:"A2",type:"vocab",q:"The opposite of 'cheap' is:",o:["expensive","small","fast","cold"],a:0},
+  {level:"A2",type:"grammar",q:"We ___ watching TV when you called.",o:["was","are","were","be"],a:2},
+  {level:"A2",type:"grammar",q:"I'm going to visit my grandma ___ Sunday.",o:["in","at","on","to"],a:2},
+  {level:"A2",type:"vocab",q:"A person who cooks in a restaurant is a ___.",o:["waiter","chef","driver","nurse"],a:1},
+  {level:"A2",type:"grammar",q:"How much ___ does it cost?",o:["money","moneys","monies","a money"],a:0},
+  // ---------- B1 ----------
+  {level:"B1",type:"grammar",q:"If it rains tomorrow, we ___ at home.",o:["stay","will stay","stayed","would stay"],a:1},
+  {level:"B1",type:"grammar",q:"I've lived here ___ 2015.",o:["for","since","from","during"],a:1},
+  {level:"B1",type:"grammar",q:"She asked me where ___.",o:["do I live","I live","I lived","did I live"],a:2},
+  {level:"B1",type:"vocab",q:"To 'give up' something means to:",o:["start it","stop doing it","enjoy it","repeat it"],a:1},
+  {level:"B1",type:"grammar",q:"The report ___ by the team last week.",o:["wrote","was written","is writing","has written"],a:1},
+  {level:"B1",type:"grammar",q:"You ___ smoke here. It's not allowed.",o:["mustn't","don't have to","couldn't","needn't"],a:0},
+  {level:"B1",type:"reading",q:"'The train was delayed, so she missed the meeting.' Why did she miss it?",o:["She overslept","The train was late","She was sick","The meeting was cancelled"],a:1},
+  {level:"B1",type:"vocab",q:"Choose the best word: 'I'm really ___ about the trip; I can't wait!'",o:["boring","excited","annoyed","tired"],a:1},
+  // ---------- B2 ----------
+  {level:"B2",type:"grammar",q:"By the time we arrived, the film ___.",o:["already started","has already started","had already started","was already starting"],a:2},
+  {level:"B2",type:"grammar",q:"I'd rather you ___ tell anyone about this.",o:["don't","didn't","won't","hadn't"],a:1},
+  {level:"B2",type:"grammar",q:"He talks as if he ___ everything.",o:["knows","knew","has known","would know"],a:1},
+  {level:"B2",type:"vocab",q:"A 'deadline' is:",o:["a serious mistake","the final date for a task","a boring meeting","an unfair rule"],a:1},
+  {level:"B2",type:"grammar",q:"Not only ___ late, but he also forgot the tickets.",o:["he was","was he","he is","he had"],a:1},
+  {level:"B2",type:"vocab",q:"'To put off' a meeting means to:",o:["cancel it","postpone it","attend it","enjoy it"],a:1},
+  {level:"B2",type:"reading",q:"'Despite the rising costs, the company managed to increase its profits.' This means the company:",o:["lost money","did well even though costs went up","reduced its staff","stopped production"],a:1},
+  {level:"B2",type:"grammar",q:"It's high time we ___ something about it.",o:["do","did","have done","will do"],a:1},
+  // ---------- C1 ----------
+  {level:"C1",type:"grammar",q:"___ harder, she would have passed the exam.",o:["If she studied","Had she studied","She had studied","Should she study"],a:1},
+  {level:"C1",type:"vocab",q:"Someone described as 'meticulous' is:",o:["very careless","extremely careful about details","often late","easily bored"],a:1},
+  {level:"C1",type:"grammar",q:"Little ___ that his life was about to change.",o:["he knew","did he know","he did know","knew he"],a:1},
+  {level:"C1",type:"vocab",q:"The idiom 'to bite the bullet' means to:",o:["get angry quickly","face a difficult situation bravely","waste time","spend a lot of money"],a:1},
+  {level:"C1",type:"grammar",q:"I object to ___ in this manner.",o:["be treated","being treated","treat","be treating"],a:1},
+  {level:"C1",type:"reading",q:"'Her argument, though compelling, ultimately rested on flawed assumptions.' The writer thinks the argument was:",o:["totally convincing","persuasive but based on errors","boring and weak","dishonest on purpose"],a:1},
+  {level:"C1",type:"vocab",q:"A 'ubiquitous' technology is one that is:",o:["rare and expensive","found everywhere","difficult to use","recently invented"],a:1},
+  // ---------- C2 ----------
+  {level:"C2",type:"vocab",q:"'To be at loggerheads' with someone means to:",o:["be in strong disagreement","be close friends","owe them money","admire them greatly"],a:0},
+  {level:"C2",type:"grammar",q:"So ___ was the evidence that the jury reached a verdict in minutes.",o:["compelling","was compelling","compelling it","did compelling"],a:0},
+  {level:"C2",type:"vocab",q:"A 'pyrrhic victory' is a win that:",o:["comes too easily","costs so much it isn't worth it","nobody expected","lasts forever"],a:1},
+  {level:"C2",type:"reading",q:"'His prose, for all its ostentation, seldom rings hollow.' The critic suggests the writing is:",o:["showy but genuinely meaningful","simple and clear","dull and forgettable","full of factual errors"],a:0},
+  {level:"C2",type:"vocab",q:"To 'gainsay' a claim is to:",o:["support it strongly","deny or contradict it","repeat it exactly","misunderstand it"],a:1},
+  {level:"C2",type:"grammar",q:"Were it not for her intervention, the project ___ collapsed.",o:["would have","will have","had","would"],a:0},
+  {level:"C2",type:"vocab",q:"An 'inveterate' gambler is one who is:",o:["occasional and cautious","habitual and unlikely to change","new to the activity","secretly wealthy"],a:1}
+];
+
+const LEVELS = ["A1","A2","B1","B2","C1","C2"];
+const LEVEL_COLOR = {A1:"var(--a1)",A2:"var(--a2)",B1:"var(--b1)",B2:"var(--b2)",C1:"var(--c1)",C2:"var(--c2)"};
+const LEVEL_INFO = {
+  A1:{name:"Principiante",desc:"Entiendes y usas expresiones cotidianas y frases muy básicas. Puedes presentarte y hacer preguntas simples sobre datos personales."},
+  A2:{name:"Básico",desc:"Te comunicas en tareas simples y rutinarias. Describes tu entorno, tu pasado y necesidades inmediatas con frases sencillas."},
+  B1:{name:"Intermedio",desc:"Te desenvuelves en la mayoría de situaciones de viaje. Produces textos sencillos sobre temas conocidos y explicas opiniones y planes."},
+  B2:{name:"Intermedio alto",desc:"Entiendes textos complejos y te comunicas con fluidez y naturalidad con hablantes nativos. Argumentas con detalle y matices."},
+  C1:{name:"Avanzado",desc:"Comprendes textos largos y exigentes, captando sentidos implícitos. Te expresas con fluidez y flexibilidad para fines sociales, académicos y profesionales."},
+  C2:{name:"Maestría",desc:"Comprendes prácticamente todo con facilidad. Te expresas espontáneamente con gran precisión, distinguiendo matices sutiles incluso en situaciones complejas."}
+};
+
+/* ===================== ESTADO ===================== */
+let order = [];
+let idx = 0;
+const answers = {}; // qIndex -> selected option index
+
+const app = document.getElementById("app");
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ===================== PANTALLAS ===================== */
+function renderStart(){
+  app.innerHTML = `
+    <div class="fade">
+      <span class="badge">MARCO COMÚN EUROPEO · A1 → C2</span>
+      <h1>Test de Nivel de Inglés</h1>
+      <p class="sub">${QUESTIONS.length} preguntas de gramática, vocabulario y comprensión lectora. Al terminar verás tu nivel estimado y un desglose por competencia.</p>
+      <ul class="list">
+        <li>Dificultad creciente, de lo básico a lo avanzado.</li>
+        <li>Elige la mejor opción; si no sabes, puedes adivinar.</li>
+        <li>Tarda ~10–15 minutos. No se guarda ni se envía nada.</li>
+      </ul>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="startTest()">Empezar el test →</button>
+      </div>
+      <p class="hint">Resultado orientativo, no un certificado oficial.</p>
+    </div>`;
+}
+
+function startTest(){
+  order = QUESTIONS.map((_,i)=>i); // orden por dificultad (no barajar para que suba de nivel)
+  idx = 0;
+  Object.keys(answers).forEach(k=>delete answers[k]);
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const qi = order[idx];
+  const Q = QUESTIONS[qi];
+  const pct = Math.round((idx)/QUESTIONS.length*100);
+  const opts = Q.o.map((t,i)=>{
+    const sel = answers[qi]===i ? "sel":"";
+    const key = String.fromCharCode(65+i);
+    return `<div class="opt ${sel}" onclick="pick(${qi},${i})">
+      <div class="k">${key}</div><div class="t">${t}</div></div>`;
+  }).join("");
+  app.innerHTML = `
+    <div class="fade">
+      <div class="meta"><span>Pregunta ${idx+1} de ${QUESTIONS.length}</span><span>${pct}%</span></div>
+      <div class="progress"><span style="width:${pct}%"></span></div>
+      <div class="q">${Q.q}</div>
+      <div class="opts">${opts}</div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="prev()" ${idx===0?"disabled style=opacity:.4":""}>← Atrás</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="next()" ${answers[qi]===undefined?"disabled style=opacity:.5":""}>
+          ${idx===QUESTIONS.length-1?"Ver resultado":"Siguiente →"}</button>
+      </div>
+    </div>`;
+}
+
+function pick(qi,i){
+  answers[qi]=i;
+  renderQuestion();
+}
+function next(){
+  if(answers[order[idx]]===undefined) return;
+  if(idx<QUESTIONS.length-1){idx++; renderQuestion();}
+  else renderResult();
+}
+function prev(){ if(idx>0){idx--; renderQuestion();} }
+
+/* ===================== RESULTADO ===================== */
+function computeLevel(){
+  // precisión por nivel
+  const per = {}; LEVELS.forEach(l=>per[l]={correct:0,total:0});
+  QUESTIONS.forEach((Q,i)=>{
+    per[Q.level].total++;
+    if(answers[i]===Q.a) per[Q.level].correct++;
+  });
+  const acc = {}; LEVELS.forEach(l=>acc[l]= per[l].total? per[l].correct/per[l].total : 0);
+
+  // Nivel = el más alto donde acumulas dominio suficiente (>=60%) manteniendo los previos.
+  let level = "Pre-A1";
+  for(const l of LEVELS){
+    if(acc[l] >= 0.6) level = l;
+    else break;
+  }
+  // Ajuste: si domina un nivel alto pero falló uno intermedio por poco, no lo penalizamos demasiado.
+  // Recalcular con regla de "media móvil" como respaldo:
+  if(level==="Pre-A1"){
+    // si al menos acierta bastante en A1, dale A1
+    if(acc.A1>=0.5) level="A1";
+  }
+  const totalCorrect = QUESTIONS.reduce((s,Q,i)=>s+(answers[i]===Q.a?1:0),0);
+  return {level,acc,per,totalCorrect};
+}
+
+function renderResult(){
+  const {level,acc,per,totalCorrect} = computeLevel();
+  const shown = level==="Pre-A1" ? "A1-" : level;
+  const info = LEVEL_INFO[level] || {name:"Fundamentos iniciales",desc:"Aún estás construyendo las bases del idioma. ¡Sigue practicando lo esencial!"};
+
+  const bars = LEVELS.map(l=>{
+    const p = Math.round(acc[l]*100);
+    return `<div class="lv">
+      <div class="bar"><div class="fill" style="height:${p}%;background:${LEVEL_COLOR[l]}"></div></div>
+      <div class="lab" style="color:${LEVEL_COLOR[l]}">${l}</div>
+      <div class="pct">${per[l].correct}/${per[l].total}</div>
+    </div>`;
+  }).join("");
+
+  // desglose por tipo
+  const types={grammar:{c:0,t:0,n:"Gramática"},vocab:{c:0,t:0,n:"Vocabulario"},reading:{c:0,t:0,n:"Comprensión lectora"}};
+  QUESTIONS.forEach((Q,i)=>{types[Q.type].t++; if(answers[i]===Q.a)types[Q.type].c++;});
+  const typeRows = Object.values(types).map(x=>
+    `<div class="kv"><span>${x.n}</span><span>${x.c}/${x.t} · ${Math.round(x.c/x.t*100)}%</span></div>`).join("");
+
+  const nextLevel = LEVELS[LEVELS.indexOf(level)+1];
+  const tip = nextLevel
+    ? `Para avanzar hacia <b>${nextLevel}</b>, enfócate en las áreas con menor puntaje arriba.`
+    : `¡Nivel máximo! Mantén el idioma con lectura y conversación exigente.`;
+
+  app.innerHTML = `
+    <div class="fade">
+      <span class="badge">TU RESULTADO</span>
+      <div class="level-big" style="color:${LEVEL_COLOR[level]||'var(--acc)'}">${shown}</div>
+      <div class="level-name"><b>${info.name}</b> · ${totalCorrect}/${QUESTIONS.length} correctas</div>
+      <div class="desc"><h3>¿Qué significa tu nivel?</h3><p style="margin:0;color:var(--mut)">${info.desc}</p></div>
+
+      <h3 style="margin:26px 0 4px">Dominio por nivel</h3>
+      <div class="scorebar">${bars}</div>
+
+      <div class="desc">
+        <h3>Desglose por competencia</h3>
+        ${typeRows}
+      </div>
+
+      <div class="desc" style="border-color:var(--acc)">
+        <h3>Recomendación</h3>
+        <p style="margin:0;color:var(--mut)">${tip}</p>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="toggleReview()">Revisar respuestas</button>
+        <button class="btn btn-primary" onclick="renderStart()">Repetir test</button>
+      </div>
+      <div id="review" class="hidden" style="margin-top:20px"></div>
+      <p class="hint">Estimación orientativa basada en 45 ítems. No sustituye a un examen oficial (TOEFL, IELTS, Cambridge).</p>
+    </div>`;
+}
+
+function toggleReview(){
+  const box=document.getElementById("review");
+  if(!box) return;
+  if(!box.classList.contains("hidden")){box.classList.add("hidden"); return;}
+  box.innerHTML = QUESTIONS.map((Q,i)=>{
+    const ok = answers[i]===Q.a;
+    const your = answers[i]!==undefined ? Q.o[answers[i]] : "—";
+    return `<div class="review-q">
+      <div class="rq">${i+1}. ${Q.q}
+        <span class="tag" style="background:${LEVEL_COLOR[Q.level]}22;color:${LEVEL_COLOR[Q.level]}">${Q.level}</span>
+        <span class="tag ${ok?'r-ok':'r-bad'}">${ok?'✓ Correcta':'✗ Incorrecta'}</span>
+      </div>
+      <div class="ans">Tu respuesta: <span class="${ok?'r-ok':'r-bad'}">${your}</span></div>
+      ${ok?'':`<div class="ans">Correcta: <span class="r-ok">${Q.o[Q.a]}</span></div>`}
+    </div>`;
+  }).join("");
+  box.classList.remove("hidden");
+}
+
+/* init */
+renderStart();
+</script>
+</body>
+</html>
